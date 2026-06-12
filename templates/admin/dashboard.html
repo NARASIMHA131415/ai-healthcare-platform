@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block page_title %}Admin Intelligence Board{% endblock %}
+{% block title %}Admin Dashboard - HealthAI Nexus{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- ANALYTICAL WIDGETS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden group">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Total Patients</p>
+                    <h3 class="text-3xl font-bold text-slate-800 mt-1">{{ total_patients }}</h3>
+                    <p class="text-xs text-emerald-600 font-bold mt-2"><i class="fas fa-arrow-up"></i> 12% vs last month</p>
+                </div>
+                <div class="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:bg-blue-600 group-hover:text-white transition-all">
+                    <i class="fas fa-users text-xl"></i>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-blue-500"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden group">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Medical Staff</p>
+                    <h3 class="text-3xl font-bold text-slate-800 mt-1">{{ total_doctors }}</h3>
+                    <p class="text-xs text-slate-400 font-bold mt-2">Active Specializations: 8</p>
+                </div>
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                    <i class="fas fa-user-md text-xl"></i>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-emerald-500"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden group">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Bed Occupancy</p>
+                    <h3 class="text-3xl font-bold text-slate-800 mt-1">{{ ((total_beds - available_beds) / total_beds * 100)|int }}%</h3>
+                    <p class="text-xs text-rose-600 font-bold mt-2"><i class="fas fa-exclamation-triangle"></i> Near Capacity</p>
+                </div>
+                <div class="p-3 bg-purple-50 text-purple-600 rounded-xl group-hover:bg-purple-600 group-hover:text-white transition-all">
+                    <i class="fas fa-bed text-xl"></i>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-purple-500"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden group">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Avg. Recovery</p>
+                    <h3 class="text-3xl font-bold text-slate-800 mt-1">4.2 Days</h3>
+                    <p class="text-xs text-emerald-600 font-bold mt-2"><i class="fas fa-arrow-down"></i> 0.5 days improvement</p>
+                </div>
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:bg-amber-600 group-hover:text-white transition-all">
+                    <i class="fas fa-chart-line text-xl"></i>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-amber-500"></div>
+        </div>
+    </div>
+
+    <!-- ANALYSIS REPORTS BOARD -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-slate-800">Patient Inflow Trend</h3>
+                <select class="text-xs border rounded-lg px-2 py-1 outline-none">
+                    <option>Last 30 Days</option>
+                    <option>Last 6 Months</option>
+                </select>
+            </div>
+            <div class="h-64 w-full">
+                <canvas id="inflowChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-slate-800">Disease Distribution</h3>
+                <button class="text-xs text-indigo-600 font-bold hover:underline">Export Report</button>
+            </div>
+            <div class="h-64 w-full flex justify-center">
+                <canvas id="diseaseChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Patient Inflow Chart
+    const inflowCtx = document.getElementById('inflowChart').getContext('2d');
+    new Chart(inflowCtx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Patients',
+                data: [12, 19, 15, 25, 22, 30, 10],
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    // Disease Distribution Chart
+    const diseaseCtx = document.getElementById('diseaseChart').getContext('2d');
+    new Chart(diseaseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Healthy', 'Diabetes', 'Heart', 'Kidney'],
+            datasets: [{
+                data: [40, 25, 20, 15],
+                backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6366f1'],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block page_title %}Patient Health Hub{% endblock %}
+{% block title %}My Portal - HealthAI Nexus{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- PROFILE CARD -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-indigo-600"></div>
+            <div class="inline-flex items-center justify-center w-24 h-24 bg-indigo-50 text-indigo-600 rounded-3xl mb-6 shadow-inner border border-indigo-100">
+                <i class="fas fa-user text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">{{ session['username'] }}</h3>
+            <p class="text-slate-500 text-sm mb-6">Patient ID: #{{ patient.id }}</p>
+            
+            <div class="grid grid-cols-2 gap-4 text-left mb-8">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Age/Gender</p>
+                    <p class="text-sm font-bold text-slate-700">{{ patient.age }} / {{ patient.gender }}</p>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Blood Group</p>
+                    <p class="text-sm font-bold text-slate-700">{{ patient.blood_group }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <a href="{{ url_for('records') }}" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition shadow-lg">
+                    <i class="fas fa-file-medical"></i> View Records
+                </a>
+                <a href="{{ url_for('download_records') }}" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                    <i class="fas fa-download"></i> Download Summary
+                </a>
+                <a href="{{ url_for('notifications') }}" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white text-slate-700 border border-slate-200 font-bold hover:bg-slate-50 transition">
+                    <i class="fas fa-bell"></i> Alerts
+                </a>
+            </div>
+        </div>
+
+        <!-- BOOKING & RECORDS -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-slate-800">Book an Appointment</h3>
+                    <i class="fas fa-calendar-alt text-slate-300 text-2xl"></i>
+                </div>
+                
+                <form action="{{ url_for('book') }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Select Specialist</label>
+                        <div class="flex gap-2">
+                            <select onchange="window.location.href='?spec=' + this.value" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="">All Specialists</option>
+                                <option value="Cardiology" {% if request.args.get('spec') == 'Cardiology' %}selected{% endif %}>Cardiology</option>
+                                <option value="Neurology" {% if request.args.get('spec') == 'Neurology' %}selected{% endif %}>Neurology</option>
+                                <option value="Pediatrics" {% if request.args.get('spec') == 'Pediatrics' %}selected{% endif %}>Pediatrics</option>
+                            </select>
+                        </div>
+                        <select name="doc_id" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            {% for doc in doctors %}
+                            <option value="{{ doc.id }}">{{ doc.name }} ({{ doc.spec }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Date</label>
+                        <input type="date" name="date" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="space-y-2 flex flex-col justify-end">
+                        <div class="flex gap-2">
+                            <input type="time" name="time" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 transition">Book</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto" id="appt-table">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-slate-400 text-xs uppercase tracking-wider border-b bg-slate-50">
+                                <th class="px-6 py-4 font-semibold">Doctor</th>
+                                <th class="px-6 py-4 font-semibold">Schedule</th>
+                                <th class="px-6 py-4 font-semibold">Status</th>
+                                <th class="px-6 py-4 font-semibold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-slate-600 divide-y divide-slate-50">
+                            {% for appt in appointments %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-6 py-4 font-medium text-slate-800">Doctor #{{ appt.doctor_id }}</td>
+                                <td class="px-6 py-4">{{ appt.date }} <span class="text-slate-400 mx-1">•</span> {{ appt.time }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 rounded-full text-xs font-bold {% if appt.status == 'Approved' %}bg-emerald-100 text-emerald-700{% elif appt.status == 'Pending' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">
+                                        {{ appt.status }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right"><button class="text-indigo-600 hover:text-indigo-800 font-bold">Reschedule</button></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="px-6 py-10 text-center text-slate-400">No upcoming appointments.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl"><i class="fas fa-file-upload text-xl"></i></div>
+                        <h4 class="font-bold text-slate-800">Upload Lab Report</h4>
+                    </div>
+                    <form action="{{ url_for('upload') }}" method="POST" class="flex gap-2">
+                        <input type="text" name="name" placeholder="Report Name (e.g. BloodTest)" required class="flex-grow px-3 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-700 transition">Upload</button>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl"><i class="fas fa-pills text-xl"></i></div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Prescriptions</h4>
+                        <p class="text-xs text-slate-500">Your active medications are in records.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

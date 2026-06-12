@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Bed Management{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <header class="mb-8 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <a href="{{ url_for('admin_dashboard') }}" class="text-indigo-600 hover:text-indigo-800 transition">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800">Bed Management</h1>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-8 flex flex-wrap gap-4 items-end">
+        <form method="GET" class="flex flex-wrap gap-4 items-end">
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Bed Type</label>
+                <select name="type" class="px-3 py-2 border rounded-md text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All Types</option>
+                    <option value="ICU" {% if request.args.get('type') == 'ICU' %}selected{% endif %}>ICU</option>
+                    <option value="General" {% if request.args.get('type') == 'General' %}selected{% endif %}>General</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Status</label>
+                <select name="status" class="px-3 py-2 border rounded-md text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All Statuses</option>
+                    <option value="Available" {% if request.args.get('status') == 'Available' %}selected{% endif %}>Available</option>
+                    <option value="Occupied" {% if request.args.get('status') == 'Occupied' %}selected{% endif %}>Occupied</option>
+                </select>
+            </div>
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-indigo-700 transition">
+                Filter
+            </button>
+            <a href="{{ url_for('manage_beds') }}" class="text-gray-500 text-sm underline py-2">Reset</a>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-gray-800">Bed Inventory</h3>
+            <button onclick="exportTableToCSV('bed-table')" class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full hover:bg-gray-200 transition">
+                <i class="fas fa-download mr-1"></i> Export CSV
+            </button>
+        </div>
+        <div class="p-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="bed-table">
+            {% for bed in beds %}
+            <div class="p-4 rounded-xl border text-center transition {% if bed.status == 'Available' %}bg-green-50 border-green-200{% elif bed.status == 'Occupied' %}bg-red-50 border-red-200{% else %}bg-gray-50 border-gray-200{% endif %}">
+                <p class="text-xs font-bold text-gray-400 uppercase mb-1">{{ bed.type }}</p>
+                <p class="text-xl font-black text-gray-800 mb-3">{{ bed.bed_number }}</p>
+                <form action="{{ url_for('update_bed', id=bed.id) }}" method="POST" class="flex flex-col gap-2">
+                    <select name="status" onchange="this.form.submit()" class="text-xs p-1 rounded border bg-white outline-none cursor-pointer">
+                        <option value="Available" {% if bed.status == 'Available' %}selected{% endif %}>Available</option>
+                        <option value="Occupied" {% if bed.status == 'Occupied' %}selected{% endif %}>Occupied</option>
+                        <option value="Maintenance" {% if bed.status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                    </select>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

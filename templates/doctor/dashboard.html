@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block page_title %}Clinical intelligence Panel{% endblock %}
+{% block title %}Doctor Dashboard - HealthAI Nexus{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- DOCTOR QUICK STATS -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+            <div class="p-4 bg-indigo-50 text-indigo-600 rounded-2xl"><i class="fas fa-calendar-check text-2xl"></i></div>
+            <div>
+                <p class="text-sm text-slate-500 font-medium">Today's Appts</p>
+                <h4 class="text-2xl font-bold text-slate-800">{{ appointments|length }}</h4>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+            <div class="p-4 bg-emerald-50 text-emerald-600 rounded-2xl"><i class="fas fa-user-check text-2xl"></i></div>
+            <div>
+                <p class="text-sm text-slate-500 font-medium">Recovered Patients</p>
+                <h4 class="text-2xl font-bold text-slate-800">128</h4>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+            <div class="p-4 bg-rose-50 text-rose-600 rounded-2xl"><i class="fas fa-exclamation-circle text-2xl"></i></div>
+            <div>
+                <p class="text-sm text-slate-500 font-medium">Critical Cases</p>
+                <h4 class="text-2xl font-bold text-slate-800">4</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- APPOINTMENTS LIST -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-800">Patient Queue</h3>
+                <div class="flex gap-2">
+                    <select onchange="window.location.href='?status=' + this.value" class="text-xs border rounded-lg px-2 py-1 outline-none">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" {% if request.args.get('status') == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Approved" {% if request.args.get('status') == 'Approved' %}selected{% endif %}>Approved</option>
+                    </select>
+                    <button onclick="exportTableToCSV('appt-table')" class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full hover:bg-slate-200 transition">Export</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto" id="appt-table">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-slate-400 text-xs uppercase tracking-wider border-b bg-slate-50">
+                            <th class="px-6 py-4 font-semibold">Patient</th>
+                            <th class="px-6 py-4 font-semibold">Schedule</th>
+                            <th class="px-6 py-4 font-semibold">Status</th>
+                            <th class="px-6 py-4 font-semibold text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm text-slate-600 divide-y divide-slate-50">
+                        {% for appt in appointments %}
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-6 py-4 font-medium text-slate-800">Patient #{{ appt.patient_id }}</td>
+                            <td class="px-6 py-4">{{ appt.date }} <span class="text-slate-400 mx-1">•</span> {{ appt.time }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 rounded-full text-xs font-bold {% if appt.status == 'Approved' %}bg-emerald-100 text-emerald-700{% elif appt.status == 'Pending' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-700{% endif %}">
+                                    {{ appt.status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <button class="text-indigo-600 hover:text-indigo-800 font-bold">View EHR</button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="px-6 py-10 text-center text-slate-400">No appointments scheduled.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- AI TOOL & SHORTCUTS -->
+        <div class="space-y-6">
+            <div class="bg-slate-900 rounded-2xl shadow-xl p-6 text-white relative overflow-hidden group">
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-indigo-500 rounded-lg"><i class="fas fa-robot"></i></div>
+                        <h3 class="text-lg font-bold">AI Diagnostics</h3>
+                    </div>
+                    <p class="text-slate-400 text-sm mb-6">Perform high-accuracy disease prediction and recovery forecasting.</p>
+                    <a href="{{ url_for('predict') }}" class="block w-full text-center bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-500/30">
+                        Start Analysis <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-indigo-600/20 rounded-full blur-3xl group-hover:bg-indigo-600/40 transition-all"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">Quick Actions</h3>
+                <div class="space-y-3">
+                    <a href="{{ url_for('manage_ehr') }}" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition border border-transparent hover:border-indigo-100">
+                        <i class="fas fa-file-medical w-5 text-center text-indigo-500"></i> Manage Health Records
+                    </a>
+                    <a href="{{ url_for('notifications') }}" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition border border-transparent hover:border-indigo-100">
+                        <i class="fas fa-bell w-5 text-center text-indigo-500"></i> Check Notifications
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Manage Doctors{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <header class="mb-8 flex items-center gap-4">
+        <a href="{{ url_for('admin_dashboard') }}" class="text-indigo-600 hover:text-indigo-800 transition">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <h1 class="text-3xl font-bold text-gray-800">Staff Management</h1>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Add Doctor Form -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 h-fit">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">Register New Doctor</h3>
+            <form method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" name="name" required class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" name="username" required class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Specialization</label>
+                    <input type="text" name="specialization" required class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-2 rounded-lg hover:bg-indigo-700 transition">
+                    Add Doctor
+                </button>
+            </form>
+        </div>
+
+        <!-- Doctors List -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-800">Active Medical Staff</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-gray-400 text-xs uppercase tracking-wider border-b">
+                            <th class="px-6 py-4 font-medium">Doctor Name</th>
+                            <th class="px-6 py-4 font-medium">Specialization</th>
+                            <th class="px-6 py-4 font-medium">Experience</th>
+                            <th class="px-6 py-4 font-medium text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm text-gray-600 divide-y divide-gray-50">
+                        {% for doc in doctors %}
+                        <tr>
+                            <td class="px-6 py-4 font-medium text-gray-800">{{ doc_map[doc.user_id] }}</td>
+                            <td class="px-6 py-4">{{ doc.specialization }}</td>
+                            <td class="px-6 py-4">{{ doc.experience }} Years</td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">Active</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
